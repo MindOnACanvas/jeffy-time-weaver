@@ -33,7 +33,11 @@ public class CommandDilate extends CommandBase {
 
         String toDilate = strings[0].toLowerCase(Locale.ROOT);
         DataEntry.WorldDataEntry<Double> toModify = toDilate.equals("day") ? JeffyTimeWeaverAddon.DAY_DILATION : JeffyTimeWeaverAddon.NIGHT_DILATION;
-        String period = I18n.getString("commands.dilate.period.%s".formatted(toDilate));
+        if (!toDilate.equals("day") && !toDilate.equals("night")) {
+            throw new WrongUsageException("commands.dilate.usage");
+        }
+
+        String period = toDilate;
 
         if (strings.length == 1) {
             // Check string
@@ -53,14 +57,18 @@ public class CommandDilate extends CommandBase {
                 }
 
                 setDilation(toModify, (double) value / 100D);
-                notifyAdmins(sender, I18n.getStringParams("commands.dilate.set", period, value));
+                notifyAdmins(sender, "Set " + period + " dilation to " + value + "%");
             } catch (NumberFormatException _e) {
                 throw new WrongUsageException("commands.dilate.usage");
             }
         } else if (strings.length == 1) {
             // Prepare display string (convert to percent)
             int amount = (int) (info.getData(toModify) * 100D);
-            sender.sendChatToPlayer(ChatMessageComponent.createFromTranslationWithSubstitutions("commands.dilate.current", period, amount));
+            sender.sendChatToPlayer(
+                    ChatMessageComponent.createFromText(
+                            "Current dilation for " + period + " is " + amount + "%"
+                    )
+            );
         } else {
             throw new WrongUsageException("commands.dilate.usage");
         }
